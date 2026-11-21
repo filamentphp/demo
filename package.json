@@ -7,15 +7,15 @@
         "build": "vite build"
     },
     "devDependencies": {
-        "@alpinejs/focus": "^3.10.3",
-        "@tailwindcss/vite": "^4.1.18",
-        "alpinejs": "^3.10.3",
-        "autoprefixer": "^10.4.14",
-        "laravel-vite-plugin": "^3.0.0",
-        "postcss": "^8.5.25",
+        "@alpinejs/focus": "^3.17.5",
+        "@tailwindcss/vite": "^4.3.5",
+        "alpinejs": "^3.17.5",
+        "autoprefixer": "^10.7.0",
+        "laravel-vite-plugin": "^3.2.1",
+        "postcss": "^8.5.33",
         "postcss-nesting": "^14.0.3",
-        "tailwindcss": "^4.1.18",
+        "tailwindcss": "^4.3.5",
         "tippy.js": "^6.3.7",
-        "vite": "^8.3.4"
+        "vite": "^8.3.8"
     }
 }
