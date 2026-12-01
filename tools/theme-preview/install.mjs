@@ -100,7 +100,7 @@ export function install(root, { production = false, run = execute } = {}) {
             )
         composer.require[`filament/${theme}-theme`] = version
     }
-    composer.require['kienso/blade-google-material-symbols'] = '^1.0'
+    composer.require['kienso/blade-google-material-symbols'] = '^1.0 || ^2.0'
     {
         const originalRepositories = composer.repositories ?? []
         const entries = Object.entries(originalRepositories)

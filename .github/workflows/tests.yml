@@ -60,7 +60,9 @@ jobs:
           php artisan key:generate
           touch database/database.sqlite
       - name: Execute tests
-        run: composer test:pest
+        run: |
+          composer test:pest
+          node --test tools/theme-preview/tests/*.test.mjs
       - name: Test PostgreSQL schema resets
         run: php artisan test --compact tests/Feature/ResetDemoDatabaseTest.php
         env:
