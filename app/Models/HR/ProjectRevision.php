@@ -315,7 +315,7 @@ class ProjectRevision extends Model
 
     public static function canParticipate(Project $project, User $user): bool
     {
-        return $user->canAccessPanel(Filament::getPanel('admin'))
+        return $user->canAccessPanel(Filament::getPanel('admin') ?? abort(403))
             && (! Gate::getPolicyFor($project) || (Gate::forUser($user)->allows('view', $project) && Gate::forUser($user)->allows('update', $project)));
     }
 

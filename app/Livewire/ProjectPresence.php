@@ -36,7 +36,7 @@ class ProjectPresence extends Component implements HasActions, HasSchemas
     public function boot(): void
     {
         abort_unless(
-            auth()->user()?->canAccessPanel(Filament::getPanel('admin')) === true,
+            auth()->user()?->canAccessPanel(Filament::getPanel('admin') ?? abort(403)) === true,
             403,
         );
 

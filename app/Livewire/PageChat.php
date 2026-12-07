@@ -107,7 +107,7 @@ class PageChat extends Component implements HasActions, HasSchemas
     public function boot(): void
     {
         $user = auth()->user();
-        abort_unless($user && $user->canAccessPanel(Filament::getPanel('admin')), 403);
+        abort_unless($user && $user->canAccessPanel(Filament::getPanel('admin') ?? abort(403)), 403);
         $this->chatUser = $user;
     }
 

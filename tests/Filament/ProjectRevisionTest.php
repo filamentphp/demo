@@ -12,7 +12,6 @@ use App\Models\User;
 use Filament\Actions\Testing\TestAction;
 use Filament\Infolists\Components\TextEntry;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 
@@ -140,8 +139,8 @@ it('does not apply an unseen revision version or a cross-project action', functi
     $this->actingAs($reviewer);
     $page->callMountedAction()->assertHasErrors(['version']);
     expect($project->fresh()->name)->not->toBe('Unseen');
-    expect(fn () => Livewire::test(ProjectRevisions::class, ['record' => Project::factory()->create()])
-        ->call('openDiscussion', $revision->id))->toThrow(ModelNotFoundException::class);
+    Livewire::test(ProjectRevisions::class, ['record' => Project::factory()->create()])
+        ->call('openDiscussion', $revision->id)->assertNotFound();
 });
 
 it('refuses stale resolution if the current value changed again', function (): void {

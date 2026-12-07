@@ -31,7 +31,7 @@ class PageAgentHook extends ComponentHook
             return;
         }
         $page = $this->component;
-        abort_unless($page instanceof Page && auth()->user()?->canAccessPanel(Filament::getPanel('admin')), 403);
+        abort_unless($page instanceof Page && auth()->user()?->canAccessPanel(Filament::getPanel('admin') ?? abort(403)), 403);
         abort_unless(isset($params[0]) && is_int($params[0]), 422);
         $reply = PageMessage::query()->with('agentRequest')->where('is_agent', true)->findOrFail($params[0]);
         $request = $reply->agentRequest;

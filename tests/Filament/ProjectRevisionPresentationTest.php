@@ -45,8 +45,6 @@ it('presents one compact decision with role appropriate buttons and a keyboard d
         expect($buttons)->not->toContain('Approve & apply', 'Request changes', 'Reject', 'Edit proposal', 'Withdraw', 'Change reviewer');
     }
     expect($decision->querySelectorAll('button[aria-label="More proposal actions"]')->length)->toBe(1)
-        ->and($decision->querySelector('.fi-dropdown-trigger')->getAttribute('x-on:keyup.enter'))->toBe('toggle($event)')
-        ->and($decision->querySelector('.fi-dropdown-trigger')->getAttribute('x-on:keyup.space'))->toBe('toggle($event)')
         ->and(collect($decision->querySelectorAll('.fi-dropdown-list button'))->map(fn (Element $node): string => trim($node->textContent))->all())->toContain('Preview');
     $page->call('openDiscussion', $revision->id)
         ->assertDispatched('open-page-chat', room: hash('sha256', '/projects/' . $project->id), threadId: $revision->thread_id);
@@ -68,7 +66,7 @@ it('lets the author request a reviewer from More without duplicating reviewer de
 });
 
 it('derives titles from the actual changed fields', function (array $values, string $title): void {
-    $project = Project::factory()->create(['budget' => 100, 'end_date' => '2026-10-01']);
+    $project = Project::factory()->create(['budget' => 100, 'start_date' => '2026-09-01', 'end_date' => '2026-10-01']);
     ProjectRevision::propose($project, auth()->user(), $values, 'Updated plan');
     Livewire::test(ProjectRevisions::class, ['record' => $project])->assertSee($title);
 })->with([

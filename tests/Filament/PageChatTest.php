@@ -8,7 +8,6 @@ use App\Models\PageMessage;
 use App\Models\PageMessageRead;
 use App\Models\User;
 use Filament\Forms\Components\RichEditor\RichContentRenderer;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Event;
 use Livewire\Livewire;
 
@@ -67,16 +66,12 @@ it('prevents cross-room and cross-user access to threads and messages', function
     $owner = auth()->user();
     $message = pageMessage('/projects/22', $owner, '<p>Owner only</p>');
 
-    expect(fn () => Livewire::test(PageChat::class, ['page' => '/projects/23'])->call('openThread', $message->id))
-        ->toThrow(ModelNotFoundException::class);
-    expect(fn () => Livewire::test(PageChat::class, ['page' => '/projects/23'])->call('deleteMessage', $message->id))
-        ->toThrow(ModelNotFoundException::class);
+    Livewire::test(PageChat::class, ['page' => '/projects/23'])->call('openThread', $message->id)->assertNotFound();
+    Livewire::test(PageChat::class, ['page' => '/projects/23'])->call('deleteMessage', $message->id)->assertNotFound();
 
     $this->actingAs(User::factory()->create());
-    expect(fn () => Livewire::test(PageChat::class, ['page' => '/projects/22'])->call('edit', $message->id))
-        ->toThrow(ModelNotFoundException::class);
-    expect(fn () => Livewire::test(PageChat::class, ['page' => '/projects/22'])->call('deleteMessage', $message->id))
-        ->toThrow(ModelNotFoundException::class);
+    Livewire::test(PageChat::class, ['page' => '/projects/22'])->call('edit', $message->id)->assertNotFound();
+    Livewire::test(PageChat::class, ['page' => '/projects/22'])->call('deleteMessage', $message->id)->assertNotFound();
 
     expect($message->refresh()->body)->toContain('Owner only');
 });
@@ -136,7 +131,7 @@ it('pins one bodyless root to an activity and validates its project scope', func
         ->parent_id->toBeNull()
         ->room->toBe(hash('sha256', "/projects/{$project->id}"));
     expect(PageMessage::query()->where('activity_id', $activity->id)->count())->toBe(1);
-    expect(fn () => $page->call('replyToActivity', $foreignActivity->id))->toThrow(ModelNotFoundException::class);
+    $page->call('replyToActivity', $foreignActivity->id)->assertNotFound();
 });
 
 it('hides resolved roots by default and blocks replies until the current root is reopened', function (): void {
@@ -147,10 +142,10 @@ it('hides resolved roots by default and blocks replies until the current root is
     expect($root->refresh()->resolved_at)->not->toBeNull();
     Livewire::test(PageChat::class, ['page' => '/projects/22'])->assertDontSee('Resolve me')
         ->set('showResolved', true)->assertSee('Resolve me');
-    expect(fn () => $page->set('body', '<p>Reply while closed</p>')->call('send'))
-        ->toThrow(ModelNotFoundException::class);
+    $page->set('body', '<p>Reply while closed</p>')->call('send')->assertNotFound();
 
-    $page->call('toggleResolved')->set('body', '<p>Reply after reopening</p>')->call('send')->assertHasNoErrors();
+    Livewire::test(PageChat::class, ['page' => '/projects/22'])->call('openThread', $root->id)
+        ->call('toggleResolved')->set('body', '<p>Reply after reopening</p>')->call('send')->assertHasNoErrors();
     expect($root->refresh()->resolved_at)->toBeNull()
         ->and($root->replies()->sole()->body)->toContain('Reply after reopening');
 });
@@ -164,10 +159,8 @@ it('opens only a validated canonical root from the chat query string', function 
         ->test(PageChat::class, ['page' => '/projects/22/edit'])
         ->assertSet('isOpen', true)
         ->assertSet('threadId', $root->id);
-    expect(fn () => Livewire::withQueryParams(['chat' => $reply->id])->test(PageChat::class, ['page' => '/projects/22']))
-        ->toThrow(ModelNotFoundException::class);
-    expect(fn () => Livewire::withQueryParams(['chat' => $foreign->id])->test(PageChat::class, ['page' => '/projects/22']))
-        ->toThrow(ModelNotFoundException::class);
+    Livewire::withQueryParams(['chat' => $reply->id])->test(PageChat::class, ['page' => '/projects/22'])->assertNotFound();
+    Livewire::withQueryParams(['chat' => $foreign->id])->test(PageChat::class, ['page' => '/projects/22'])->assertNotFound();
 });
 
 it('persists reads for visible roots and the current thread without reading hidden replies', function (): void {
@@ -352,11 +345,9 @@ it('rejects spoofed unavailable Agent updates and fails only the current users p
         'agent_status' => 'pending',
     ]);
 
-    expect(fn () => Livewire::test(PageChat::class, ['page' => '/projects/23'])->call('agentUnavailable', $reply->id))
-        ->toThrow(ModelNotFoundException::class);
+    Livewire::test(PageChat::class, ['page' => '/projects/23'])->call('agentUnavailable', $reply->id)->assertNotFound();
     $this->actingAs($other);
-    expect(fn () => Livewire::test(PageChat::class, ['page' => '/projects/22'])->call('agentUnavailable', $reply->id))
-        ->toThrow(ModelNotFoundException::class);
+    Livewire::test(PageChat::class, ['page' => '/projects/22'])->call('agentUnavailable', $reply->id)->assertNotFound();
 
     $this->actingAs($owner);
     Livewire::test(PageChat::class, ['page' => '/projects/22'])->call('agentUnavailable', $reply->id);
