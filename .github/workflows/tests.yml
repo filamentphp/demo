@@ -14,6 +14,19 @@ concurrency:
 jobs:
   run-tests:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: demo_reset_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -25,17 +38,17 @@ jobs:
           key: composer-${{ hashFiles('composer.lock') }}
           restore-keys: composer-
       - name: Set up PHP
-        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: 8.4
-          extensions: mbstring, pdo, pdo_sqlite
+          extensions: mbstring, pdo, pdo_sqlite, pdo_pgsql
           coverage: none
       - name: Prepare environment
         run: cp .env.example .env
       - name: Install Composer dependencies
         run: composer install --no-interaction --prefer-dist
       - name: Set up Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 20
       - name: Install Node dependencies and build assets
@@ -47,4 +60,15 @@ jobs:
           php artisan key:generate
           touch database/database.sqlite
       - name: Execute tests
-        run: composer test:pest
+        run: |
+          composer test:pest
+          node --test tools/theme-preview/tests/*.test.mjs
+      - name: Test PostgreSQL schema resets
+        run: php artisan test --compact tests/Feature/ResetDemoDatabaseTest.php
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: demo_reset_test
+          DB_USERNAME: postgres
+          DB_PASSWORD: ''
