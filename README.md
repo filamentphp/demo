@@ -21,7 +21,7 @@ php artisan serve
 Then log in at the URL shown in the terminal:
 
 - **Email:** admin@filamentphp.com
-- **Password:** password
+- **Password:** demo.Filament@2021!
 
 ## What's in the box
 
