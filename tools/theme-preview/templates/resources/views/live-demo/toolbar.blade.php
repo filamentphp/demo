@@ -78,7 +78,7 @@
                 </div>
             </fieldset>
 
-            <div class="live-demo-density">
+            <div x-data class="live-demo-density">
                 <span>
                     <label for="live-demo-compact" class="live-demo-studio__label">Add Compact <span class="live-demo-density__price">$29 USD</span></label>
                     <span id="live-demo-compact-hint" class="live-demo-studio__hint">More room on desktop. Same spacing on mobile.</span>
