@@ -358,10 +358,6 @@ body:has(#amp-portal-review-host) .live-demo-launcher {
     height: 1rem;
 }
 
-.live-demo-density__toggle {
-    display: contents;
-}
-
 .live-demo-density__price {
     margin-left: 0.375rem;
     color: var(--studio-muted);

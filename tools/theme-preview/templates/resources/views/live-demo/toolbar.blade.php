@@ -78,14 +78,12 @@
                 </div>
             </fieldset>
 
-            <div class="live-demo-density">
+            <div x-data class="live-demo-density">
                 <span>
                     <label for="live-demo-compact" class="live-demo-studio__label">Add Compact <span class="live-demo-density__price">$29 USD</span></label>
                     <span id="live-demo-compact-hint" class="live-demo-studio__hint">More room on desktop. Same spacing on mobile.</span>
                 </span>
-                <div x-data="{}" class="live-demo-density__toggle" data-live-demo-compact-scope>
-                    <x-filament::toggle id="live-demo-compact" :state="$selection['compact'] ? 'true' : 'false'" data-live-demo-compact aria-describedby="live-demo-compact-hint" />
-                </div>
+                <x-filament::toggle id="live-demo-compact" :state="$selection['compact'] ? 'true' : 'false'" data-live-demo-compact aria-describedby="live-demo-compact-hint" />
             </div>
 
             <div class="live-demo-shop">
